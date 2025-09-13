@@ -11,7 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 //#end-error: if axios error: 
 
-const BASE_URL = 'http://192.168.1.11:8000'; 
+const BASE_URL = 'http://192.168.1.10:5194/api';
 
 const apiClient = axios.create({
   baseURL: BASE_URL,
@@ -24,22 +24,22 @@ const apiClient = axios.create({
 
 
 // #warning: comment temporarily, this is just JWT if mag totoken tayo.
-// apiClient.interceptors.request.use(
-//   async (config) => {
-//     try {
-//       const token = await AsyncStorage.getItem('authToken');
-//       if (token) {
-//         config.headers.Authorization = `Bearer ${token}`;
-//       }
-//     } catch (error) {
-//       console.error('Error getting auth token:', error);
-//     }
-//     return config;
-//   },
-//   (error) => {
-//     return Promise.reject(error);
-//   }
-// );
+apiClient.interceptors.request.use(
+  async (config) => {
+    try {
+      const token = await AsyncStorage.getItem('authToken');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    } catch (error) {
+      console.error('Error getting auth token:', error);
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 // #end-warning:
 
 
@@ -51,8 +51,8 @@ apiClient.interceptors.response.use(
   async (error) => {
     if (error.response?.status === 401) {
       // Token expired or invalid, clear storage and redirect to login
-      // await AsyncStorage.removeItem('authToken');
-      // await AsyncStorage.removeItem('userData');
+      await AsyncStorage.removeItem('authToken');
+      await AsyncStorage.removeItem('userData');
       // You can add navigation logic here if needed
     }
     return Promise.reject(error);
@@ -62,8 +62,8 @@ apiClient.interceptors.response.use(
 
 //D.O.T interface
 export interface LoginCredentials {
-  email: string;
-  password: string;
+  Email: string;
+  Password: string;
 }
 
 export interface RegisterData {
@@ -129,12 +129,30 @@ export interface Hospital {
 // }
 
 // Input:
+
+export interface PredictInputNotSaving {
+  latitude: number;
+  longitude: number;
+  // limited set in UI but backend may accept string; keep union for safety
+  severity: 'low' | 'medium' | 'high' | 'critical' | string;
+  condition: string;
+  
+  SelectedHospitalId: number | null;
+  SelectedEmsBaseId: number | null;
+}
 export interface PredictInput {
   latitude: number;
   longitude: number;
   // limited set in UI but backend may accept string; keep union for safety
   severity: 'low' | 'medium' | 'high' | 'critical' | string;
   condition: string;
+  patientGender: string;
+  patientAge: number;
+  patientName: string;
+  patientAddress: string;
+  SelectedHospitalId: number | null;
+  SelectedEmsBaseId: number | null;
+
 }
 // END-INPUT:
 
@@ -146,26 +164,26 @@ export interface HospitalPrediction {
   level: string;
   // [lat, lon]
   coords: [number, number];
-  distance_km: number;
+  distanceKm: number;
 }
 
 export interface EMSBasePrediction {
-  base_id: number;
-  base_name: string;
+  baseId: number;
+  baseName: string;
   // [lat, lon]
   coords: [number, number];
-  distance_km: number;
-  time_min: number;
-  is_road_distance: boolean;
+  distanceKm: number;
+  timeMin: number;
+  isRoadDistance: boolean;
 }
 
 export interface TimeComponents {
-  dispatch_time: number;
-  time_to_patient: number;
-  on_scene_time: number;
-  time_to_hospital: number;
-  handover_time: number;
-  total_time: number;
+  dispatchTime: number;
+  timeToPatient: number;
+  onSceneTime: number;
+  timeToHospital: number;
+  handoverTime: number;
+  totalTime: number;
 }
 
 
@@ -180,20 +198,29 @@ export interface TimeComponents {
 //             14.6361025,
 //             121.0984445
 //         ],
-//         "distance_km": 1.5543661172970407
+//         "distanceKm": 1.5543661172970407
 //     },
-//     "ems_base": {
-//         "base_id": 166,
-//         "base_name": "166 Base - CHO Office, Barangay Sto.niño",
+//     "emsBase": {
+//         "baseId": 166,
+//         "baseName": "166 Base - CHO Office, Barangay Sto.niño",
 //         "coords": [
 //             14.6399746,
 //             121.0965973
 //         ],
-//         "distance_km": 1.1733404026496732,
-//         "time_min": 1.7600106039745098,
-//         "is_road_distance": false
+//         "distanceKm": 1.1733404026496732,
+//         "timeMin": 1.7600106039745098,
+//         "isRoadDistance": false
 //     },
-//     "time_components": {
+//     "timeComponents": {
+//         "dispatchTime": 2.0,
+//         "timeToPatient": 1.7600106039745098,
+//         "onSceneTime": 10.0,
+//         "timeToHospital": 0.2307999682325173,
+//         "handoverTime": 5.0,
+//         "totalTime": 18.990810572207028
+//     },
+//     "isFallbackCalculation": false
+// }
 //         "dispatch_time": 2.0,
 //         "time_to_patient": 1.7600106039745098,
 //         "on_scene_time": 10.0,
@@ -205,18 +232,58 @@ export interface TimeComponents {
 // }
 export interface PredictResponse {
   hospital: HospitalPrediction;
-  ems_base: EMSBasePrediction;
-  time_components: TimeComponents;
-  is_fallback_calculation: boolean;
+  emsBase: EMSBasePrediction;
+  timeComponents: TimeComponents;
+  isFallbackCalculation: boolean;
 }
 
 
 export const predict = async (input: PredictInput): Promise<PredictResponse> => {
   try {
-    const response = await apiClient.post('/predict', input);
+    const response = await apiClient.post('/dispatch/create', input);
     return response.data as PredictResponse;
   } catch (error) {
     console.error('Predict API error:', error);
+    throw error;
+  }
+};
+
+export const predictOnlyDoNotSaveDatabase = async (input: PredictInputNotSaving): Promise<PredictResponse> => {
+  try {
+    const response = await apiClient.post('/dispatch/predict-only', input);
+    return response.data as PredictResponse;
+  } catch (error) {
+    console.error('Predict API error:', error);
+    throw error;
+  }
+};
+
+export const fetchAllEmsBase = async () => {
+  try {
+    const response = await apiClient.get('/dispatch/emsbase/all');
+    return response.data;
+  } catch (error) {
+    console.error('Get all maps error:', error);
+    throw error;
+  }
+};
+
+export const getAllHospitals = async () => {
+  try {
+    const response = await apiClient.get('/dispatch/hospital/all');
+    return response.data;
+  } catch (error) {
+    console.error('Get all maps error:', error);
+    throw error;
+  }
+};
+
+export const getAllDispatchV2 = async () => {
+  try {
+    const response = await apiClient.get('/dispatch/dispatches/v2');
+    return response.data;
+  } catch (error) {
+    console.error('Get all maps error:', error);
     throw error;
   }
 };
@@ -295,7 +362,7 @@ export const getAllMaps = async () => {
 export const login = async (credentials: LoginCredentials) => {
   try {
     const response = await apiClient.post('/auth/login', credentials);
-    return response.data;
+    return response;
   } catch (error) {
     console.error('Login error:', error);
     throw error;

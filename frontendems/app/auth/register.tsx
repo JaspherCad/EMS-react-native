@@ -12,10 +12,10 @@ import {
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { Link, router } from 'expo-router';
-import { useAuth } from '../../contexts/AuthContext';
+// import { useAuth } from '../../contexts/AuthContext';
 
 export default function RegisterScreen() {
-  const { register } = useAuth();
+  // const { register } = useAuth();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -45,7 +45,7 @@ export default function RegisterScreen() {
 
     try {
       setIsLoading(true);
-      await register({ name, email, password, role });
+      // await register({ name, email, password, role });
       router.replace('/(tabs)');
     } catch (error: any) {
       Alert.alert(

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   StyleSheet,
   TextInput,
@@ -11,12 +11,13 @@ import {
   Text,
 } from 'react-native';
 import { Link, router } from 'expo-router';
-import { useAuth } from '../../contexts/AuthContext';
+import { AuthContext } from '@/contexts/AuthContext';
+// import { useAuth } from '../../contexts/AuthContext';
 
 export default function LoginScreen() {
-  const { login } = useAuth();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const { loginUser } = useContext(AuthContext);
+  const [email, setEmail] = useState('dispatcher@gmail.com');
+  const [password, setPassword] = useState('password123');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async () => {
@@ -27,13 +28,21 @@ export default function LoginScreen() {
 
     try {
       setIsLoading(true);
-      await login({ email, password });
-      router.replace('/(tabs)');
+      const response = await loginUser(email, password);
+      if (response && (response.status === 200 || response.status === 201)) {
+        console.log("SUCCESS")
+        router.replace('/(tabs)');
+      }
+      
+
     } catch (error: any) {
+      console.log('login.tsx recieve: ' + error)
       Alert.alert(
         'Login Failed',
-        error.response?.data?.message || 'Invalid email or password'
+        error.response?.data?.message || 'AlertInvalid email or password'
       );
+
+      ///change some UI afterwards...
     } finally {
       setIsLoading(false);
     }

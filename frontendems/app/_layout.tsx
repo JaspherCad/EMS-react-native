@@ -4,6 +4,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { AuthProvider } from '../contexts/AuthContext';
+import { DispatchProvider } from '@/contexts/DispatchContext';
 
 export default function RootLayout() {
   const [loaded] = useFonts({
@@ -14,26 +15,32 @@ export default function RootLayout() {
     return null;
   }
 
+
   return (
-    <AuthProvider>
-      <ThemeProvider value={DefaultTheme}>
-        <Stack>
-          <Stack.Screen name="index" options={{ headerShown: false }} />
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="auth/login" options={{ 
-            title: 'Sign In',
-            headerShown: true,
-            presentation: 'modal'
-          }} />
-          <Stack.Screen name="auth/register" options={{ 
-            title: 'Sign Up',
-            headerShown: true,
-            presentation: 'modal'
-          }} />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <StatusBar style="auto" />
-      </ThemeProvider>
-    </AuthProvider>
+
+
+
+    <AuthProvider >
+      <DispatchProvider>
+        <ThemeProvider value={DefaultTheme}>
+          <Stack>
+            <Stack.Screen name="index" options={{ headerShown: false }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="auth/login" options={{
+              title: 'Sign In',
+              headerShown: true,
+              presentation: 'modal'
+            }} />
+            <Stack.Screen name="auth/register" options={{
+              title: 'Sign Up',
+              headerShown: true,
+              presentation: 'modal'
+            }} />
+            <Stack.Screen name="+not-found" />
+          </Stack>
+          <StatusBar style="auto" />
+        </ThemeProvider>
+      </DispatchProvider>
+    </AuthProvider >
   );
 }
