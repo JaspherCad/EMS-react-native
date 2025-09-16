@@ -26,6 +26,7 @@ namespace AspNetApiProject.Data
 
         public DbSet<Patient> Patients { get; set; }
         public DbSet<Dispatch> Dispatches { get; set; }
+        public DbSet<UserSession> UserSessions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -111,6 +112,18 @@ namespace AspNetApiProject.Data
                 .WithMany(e => e.Drivers) //required if there is reverse relationship
                 .HasForeignKey(u => u.EmsBaseId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            // Configure UserSession relationships
+            modelBuilder.Entity<UserSession>()
+                .HasOne(us => us.User)
+                .WithMany()
+                .HasForeignKey(us => us.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Create index for efficient querying of active sessions
+            modelBuilder.Entity<UserSession>()
+                .HasIndex(us => new { us.UserId, us.Status, us.LastActivity })
+                .HasDatabaseName("IX_UserSession_Active");
 
             modelBuilder.Entity<EmsBase>().HasData(
                 new EmsBase

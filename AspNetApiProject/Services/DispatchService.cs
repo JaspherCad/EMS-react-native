@@ -5,6 +5,7 @@ using AspNetApiProject.Services.Interfaces;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SignalR;
 using System.Text;
 using System.Text.Json;
 
@@ -30,14 +31,22 @@ namespace AspNetApiProject.Services
         private readonly IConfiguration _configuration;
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IHubContext<AspNetApiProject.Hubs.DispatchesHub> _hubContext;
 
-        public DispatchService(HttpClient httpClient, ILogger<DispatchService> logger, IConfiguration configuration, ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public DispatchService(
+            HttpClient httpClient, 
+            ILogger<DispatchService> logger, 
+            IConfiguration configuration, 
+            ApplicationDbContext context, 
+            UserManager<ApplicationUser> userManager,
+            IHubContext<AspNetApiProject.Hubs.DispatchesHub> hubContext)
         {
             _httpClient = httpClient;
             _logger = logger;
             _configuration = configuration;
             _context = context;
             _userManager = userManager;
+            _hubContext = hubContext;
         }
 
         /*
@@ -451,7 +460,7 @@ namespace AspNetApiProject.Services
                     Severity = request.Severity,
                     Condition = request.Condition,
 
-
+                    Status = DispatchStatus.EmsDispatched,
 
                     DistanceToHospitalKm = prediction.hospital.distance_km,
                     DistanceToEmsBaseKm = prediction.ems_base.distance_km,
@@ -467,6 +476,16 @@ namespace AspNetApiProject.Services
                 await transaction.CommitAsync();
 
                 _logger.LogInformation("Dispatch {DispatchId} created successfully for user {UserId}", dispatch.Id, userId);
+
+                // Broadcast new dispatch to all connected clients via SignalR
+                try
+                {
+                    await AspNetApiProject.Hubs.DispatchesHub.BroadcastNewDispatch(_hubContext, dispatch.Id, this);
+                }
+                catch (Exception signalREx)
+                {
+                    _logger.LogWarning(signalREx, "Failed to broadcast new dispatch via SignalR, but dispatch was created successfully");
+                }
 
 
                 return new DispatchResponse
@@ -547,6 +566,29 @@ namespace AspNetApiProject.Services
 
                 _logger.LogInformation("Dispatch {DispatchId} status updated to {Status} by user {UserId}",
                     dispatchId, status, updatedBy);
+
+                // Broadcast status update via SignalR
+                try
+                {
+                    var user = await _userManager.FindByIdAsync(updatedBy.ToString());
+                    var updateInfo = new
+                    {
+                        DispatchId = dispatchId,
+                        Status = status,
+                        UpdatedAt = DateTime.UtcNow,
+                        UpdatedBy = user?.FullName ?? user?.Email ?? "Unknown"
+                    };
+
+                    await _hubContext.Clients.All.SendAsync("DispatchStatusUpdated", updateInfo);
+                    
+                    // Send updated dispatches list
+                    var dispatches = await GetDispatchesV2Async();
+                    await _hubContext.Clients.All.SendAsync("DispatchesList", dispatches);
+                }
+                catch (Exception signalREx)
+                {
+                    _logger.LogWarning(signalREx, "Failed to broadcast dispatch status update via SignalR");
+                }
 
                 return true;
             }

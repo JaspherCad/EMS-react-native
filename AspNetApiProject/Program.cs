@@ -31,6 +31,9 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddControllers();
 
+// Add SignalR
+builder.Services.AddSignalR();
+
 // Configure Database Context
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -56,6 +59,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IDispatchService, DispatchService>();
+builder.Services.AddScoped<IUserSessionService, UserSessionService>();
 
 // hTTPClient for FastAPI communication
 builder.Services.AddHttpClient<DispatchService>(client =>
@@ -91,6 +95,10 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
     options.AddPolicy("DispatcherOnly", policy => policy.RequireRole("Dispatcher"));
     options.AddPolicy("EmsOperatorOnly", policy => policy.RequireRole("EmsOperator"));
+    //Driver
+    options.AddPolicy("DriverOnly", policy => policy.RequireRole("Driver"));
+
+
 
 });
 
@@ -146,6 +154,10 @@ app.UseCors("AllowReactApp");
 app.UseAuthentication();  // Move this BEFORE MapControllers
 app.UseAuthorization();   // Add this too
 app.MapControllers();
+
+// Map SignalR hubs
+app.MapHub<AspNetApiProject.Hubs.UserActivityHub>("/hubs/useractivity");
+app.MapHub<AspNetApiProject.Hubs.DispatchesHub>("/hubs/dispatches");
 
 
 

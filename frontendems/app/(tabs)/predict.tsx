@@ -5,7 +5,7 @@ import { Picker } from '@react-native-picker/picker';
 import { WebView } from 'react-native-webview';
 import { useEffect, useState } from 'react';
 import { predict, getAllHospitals, predictOnlyDoNotSaveDatabase } from '@/apiCalls/api';
-import { useDispatch } from '../../contexts/DispatchContext';
+import { EmsBaseInfo, useDispatch } from '../../contexts/DispatchContext';
 
 
 
@@ -93,6 +93,9 @@ export default function Predict() {
     const [showMapModal, setShowMapModal] = useState(false);
     const [allHospitals, setAllHospitals] = useState<HospitaltType[]>([])
     const [selectedHospitalId, setSelectedHospitalId] = useState<number | null>(null)
+
+    //reco states
+    const [recommendedEmsBaseId, setRecommendedEmsBaseId] = useState<number | null>(null)
     const [recommendedHospitalId, setRecommendedHospitalId] = useState<number | null>(null)
 
     // EMS Base selection state
@@ -161,12 +164,17 @@ export default function Predict() {
             // setRecommended hspital ID from AI prediction
             if (response.hospital && response.hospital.id) {
                 // Only update if it's actually different to prevent unnecessary re-renders
-                if (recommendedHospitalId !== response.hospital.id) {
+                if (recommendedHospitalId !== response.hospital.id && recommendedEmsBaseId !== response.emsBase.baseId) {
                     setRecommendedHospitalId(response.hospital.id);
+                    setRecommendedEmsBaseId(response.emsBase.baseId);
+
                 }
                 // Auto-select the recommended hospital if user hasn't made a choice yet
                 if (!selectedHospitalId) {
                     setSelectedHospitalId(response.hospital.id);
+                }
+                if (!selectedEmsBaseId) {
+                    setSelectedEmsBaseId(response.emsBase.baseId);
                 }
             }
 
@@ -423,17 +431,18 @@ export default function Predict() {
                                         longitude: lon,
                                         severity: severity,
                                         condition: condition,
-                                        
+
                                         SelectedHospitalId: selectedHospitalId,
                                         SelectedEmsBaseId: 163, //#warning: DOESNT MATTER
 
                                     }
                                     const response = await predictOnlyDoNotSaveDatabase(form);
                                     if (response.hospital && response.hospital.id) {
-                                        // Only update if it's actually different to prevent unnecessary re-renders
-                                        if (recommendedHospitalId !== response.hospital.id) {
+                                 
                                             setRecommendedHospitalId(response.hospital.id);
-                                        }
+                                            setRecommendedEmsBaseId(response.emsBase.baseId);
+
+                                        
                                     }
                                 } catch (error) {
                                     console.error('Error getting recommendation:', error);
@@ -471,20 +480,42 @@ export default function Predict() {
 
                                 {/* EMS Base Selection */}
                                 <View style={styles.baseSelectionContainer}>
+                                    {recommendedHospitalId && (
+                                        <Text style={styles.recommendedLabel}> (AI Recommended: {(emsBases as EmsBaseInfo[]).find(h => h.baseId === recommendedEmsBaseId)?.baseName})</Text>
+                                    )}
                                     <Text style={styles.baseSelectionLabel}>Select EMS Base:</Text>
                                     {emsBases.map((base) => (
                                         <TouchableOpacity
                                             key={base.baseId}
                                             style={[
                                                 styles.baseOption,
-                                                selectedEmsBaseId === base.baseId && styles.selectedBaseOption
+                                                selectedEmsBaseId === base.baseId && styles.selectedBaseOption,
+                                                base.baseId === recommendedEmsBaseId && styles.recommendedBaseOption
                                             ]}
                                             onPress={() => {
                                                 setSelectedEmsBaseId(base.baseId);
                                                 setSelectedDriverId(null); // Reset driver selection
                                             }}
                                         >
-                                            <Text style={styles.baseName}>{base.baseName}</Text>
+                                            <Text style={[
+                                                styles.baseName,
+                                                base.baseId === recommendedEmsBaseId && styles.baseNameRecommended
+                                            ]}>
+                                                {base.baseId === recommendedEmsBaseId ? 
+                                                    `⭐ (AI Recommended) ${base.baseName}` : 
+                                                    base.baseName
+                                                }
+                                            </Text>
+
+                                            {/* <Text style={styles.baseName}>
+                                                {base.baseId === recommendedEmsBaseId ?
+                                                    (`⭐ (AI Recommended) ' : ''}${base.baseName}`)
+
+                                                    :
+                                                    (base.baseName)
+                                                }
+
+                                            </Text> */}
                                             <Text style={styles.baseInfo}>
                                                 👥 {base.drivers?.length || 0} drivers •
                                                 📋 {base.dispatches?.length || 0} dispatches
@@ -802,6 +833,26 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: '#2c3e50',
         marginBottom: 4,
+    },
+    baseNameRecommended: {
+        color: '#28a745',
+        fontSize: 14,
+        fontWeight: 'bold',
+    },
+    recommendedBaseOption: {
+        backgroundColor: '#d4edda',
+        borderColor: '#28a745',
+        borderWidth: 2,
+        shadowColor: '#28a745',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        elevation: 3,
+    },
+    baseName_recommended: {
+        backgroundColor: '#c0ffe0ff',
+        borderColor: '#00ff48ff',
+        borderWidth: 2,
     },
     baseInfo: {
         fontSize: 12,

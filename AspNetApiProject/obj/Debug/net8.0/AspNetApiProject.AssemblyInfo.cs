@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AspNetApiProject")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b20c2bbb3b049f4f0da062e546c708d22bd54b27")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cd6ef6309c04031c347b290a713efc015e946625")]
 [assembly: System.Reflection.AssemblyProductAttribute("AspNetApiProject")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AspNetApiProject")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

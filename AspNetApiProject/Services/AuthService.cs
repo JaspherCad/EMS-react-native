@@ -20,17 +20,20 @@ namespace AspNetApiProject.Services
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IConfiguration _configuration;
         private readonly ILogger<AuthService> _logger;
+        private readonly IUserSessionService _userSessionService;
 
         public AuthService(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             IConfiguration configuration,
-            ILogger<AuthService> logger)
+            ILogger<AuthService> logger,
+            IUserSessionService userSessionService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _configuration = configuration;
             _logger = logger;
+            _userSessionService = userSessionService;
         }
 
 
@@ -181,6 +184,9 @@ namespace AspNetApiProject.Services
                 {
                     var roles = await _userManager.GetRolesAsync(user);
                     var token = GenerateToken(user.Id.ToString(), user.Email, user.UserName, roles);
+                    
+                    // Create a new user session
+                    await _userSessionService.CreateSessionAsync(user.Id, "Web App", null);
                     
                     _logger.LogInformation("Login successful for email: {Email}", request.Email);
                     

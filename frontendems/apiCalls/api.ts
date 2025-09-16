@@ -409,4 +409,55 @@ export const refreshToken = async () => {
 };
 // #end-error
 
+// User Session API functions
+export const sendHeartbeat = async (status: string = 'Active') => {
+  try {
+    const response = await apiClient.post('/UserSession/heartbeat', { status });
+    return response.data;
+  } catch (error) {
+    console.error('Heartbeat error:', error);
+    throw error;
+  }
+};
+
+export const getActiveUsers = async () => {
+  try {
+    const response = await apiClient.get('/UserSession/active-users');
+    return response.data;
+  } catch (error) {
+    console.error('Get active users error:', error);
+    throw error;
+  }
+};
+
+export const getActivityStats = async () => {
+  try {
+    const response = await apiClient.get('/UserSession/activity-stats');
+    return response.data;
+  } catch (error) {
+    console.error('Get activity stats error:', error);
+    throw error;
+  }
+};
+
+export const getMySessionHistory = async (limit: number = 10) => {
+  try {
+    const response = await apiClient.get(`/UserSession/my-sessions?limit=${limit}`);
+    return response.data;
+  } catch (error) {
+    console.error('Get session history error:', error);
+    throw error;
+  }
+};
+
+export const logoutSession = async () => {
+  try {
+    const response = await apiClient.post('/UserSession/logout');
+    return response.data;
+  } catch (error) {
+    console.error('Logout session error:', error);
+    throw error;
+  }
+};
+
 export default apiClient;

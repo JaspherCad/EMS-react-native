@@ -119,3 +119,10 @@ C:\Users\Jaspher\Documents\JASPHERS NOTEBOOK\data sci\EMS dispatcher api\AspNetA
 C:\Users\Jaspher\Documents\JASPHERS NOTEBOOK\data sci\EMS dispatcher api\AspNetApiProject\bin\Debug\net8.0\Microsoft.IdentityModel.Tokens.dll
 C:\Users\Jaspher\Documents\JASPHERS NOTEBOOK\data sci\EMS dispatcher api\AspNetApiProject\bin\Debug\net8.0\System.IdentityModel.Tokens.Jwt.dll
 C:\Users\Jaspher\Documents\JASPHERS NOTEBOOK\data sci\EMS dispatcher api\AspNetApiProject\bin\Debug\net8.0\appsettings.Seeding.json
+C:\Users\Jaspher\Documents\JASPHERS NOTEBOOK\data sci\EMS dispatcher api\AspNetApiProject\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\Jaspher\Documents\JASPHERS NOTEBOOK\data sci\EMS dispatcher api\AspNetApiProject\bin\Debug\net8.0\Microsoft.Extensions.Diagnostics.Abstractions.dll
+C:\Users\Jaspher\Documents\JASPHERS NOTEBOOK\data sci\EMS dispatcher api\AspNetApiProject\bin\Debug\net8.0\Microsoft.Extensions.Hosting.Abstractions.dll
+C:\Users\Jaspher\Documents\JASPHERS NOTEBOOK\data sci\EMS dispatcher api\AspNetApiProject\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\Jaspher\Documents\JASPHERS NOTEBOOK\data sci\EMS dispatcher api\AspNetApiProject\bin\Debug\net8.0\Microsoft.Extensions.ObjectPool.dll
+C:\Users\Jaspher\Documents\JASPHERS NOTEBOOK\data sci\EMS dispatcher api\AspNetApiProject\bin\Debug\net8.0\Newtonsoft.Json.dll
+C:\Users\Jaspher\Documents\JASPHERS NOTEBOOK\data sci\EMS dispatcher api\AspNetApiProject\bin\Debug\net8.0\System.Net.WebSockets.WebSocketProtocol.dll

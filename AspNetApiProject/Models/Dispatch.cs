@@ -11,6 +11,12 @@ namespace AspNetApiProject.Models
         EmsDispatched = 1,     // EMS unit has been notified/dispatched
         EnRoute = 2,           // EMS is on the way to patient
         OnScene = 3,           // EMS arrived at scene
+
+
+        // IF  status === 0,1,2,3 SHOW [userLocation,patientLocation]
+        // ELSE SHOW [patientLocation,hospitalLocation] 
+
+
         PatientPickedUp = 4,   // Patient is in ambulance
         EnRouteToHospital = 5, // Heading to hospital
         AtHospital = 6,        // Arrived at hospital

@@ -11,6 +11,11 @@ public static class RoleSeeder
             await roleManager.CreateAsync(new IdentityRole<Guid>("Admin"));
         }
 
+        if (!await roleManager.RoleExistsAsync("Driver"))
+        {
+            await roleManager.CreateAsync(new IdentityRole<Guid>("Driver"));
+        }
+
         if (!await roleManager.RoleExistsAsync("Dispatcher"))
         {
             await roleManager.CreateAsync(new IdentityRole<Guid>("Dispatcher"));
